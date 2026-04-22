@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Hydro Watch — Advanced Satellite Oceanography Dashboard for real-time sea surface temperature monitoring, chlorophyll analysis, and AI-powered cyclone tracking." />
+  <title>Hydro Watch — Satellite Oceanography Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Ambient Background Effects -->
+  <div class="ambient-bg">
+    <div class="particle-field" id="particleField"></div>
+    <div class="scan-line"></div>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="top-bar" id="topBar">
+    <div class="top-bar__left">
+      <div class="logo-group">
+        <div class="logo-icon" id="logoIcon">
+          <svg viewBox="0 0 48 48" fill="none">
+            <circle cx="24" cy="24" r="20" stroke="url(#logoGrad)" stroke-width="2" fill="none" opacity="0.6"/>
+            <circle cx="24" cy="24" r="14" stroke="url(#logoGrad)" stroke-width="1.5" fill="none" opacity="0.4"/>
+            <path d="M12 28 Q18 16 24 24 Q30 32 36 20" stroke="url(#logoGrad)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+            <circle cx="24" cy="24" r="3" fill="url(#logoGrad)"/>
+            <defs>
+              <linearGradient id="logoGrad" x1="0" y1="0" x2="48" y2="48">
+                <stop offset="0%" stop-color="#00f0ff"/>
+                <stop offset="100%" stop-color="#0affb0"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="logo-text">
+          <h1 class="logo-title">HYDRO<span class="accent">WATCH</span></h1>
+          <p class="logo-subtitle">SATELLITE OCEANOGRAPHY SYSTEM</p>
+        </div>
+      </div>
+    </div>
+    <div class="top-bar__center">
+      <div class="status-pills">
+        <div class="pill pill--active" id="pillSatLink">
+          <span class="pill__dot"></span>
+          <span class="pill__label">SAT-LINK</span>
+          <span class="pill__value">ACTIVE</span>
+        </div>
+        <div class="pill pill--nominal" id="pillDataFeed">
+          <span class="pill__dot"></span>
+          <span class="pill__label">DATA FEED</span>
+          <span class="pill__value">NOMINAL</span>
+        </div>
+        <div class="pill pill--warning" id="pillAlerts">
+          <span class="pill__dot"></span>
+          <span class="pill__label">ALERTS</span>
+          <span class="pill__value">3 ACTIVE</span>
+        </div>
+      </div>
+    </div>
+    <div class="top-bar__right">
+      <div class="datetime-widget" id="datetimeWidget">
+        <div class="datetime__time" id="liveTime">00:00:00</div>
+        <div class="datetime__date" id="liveDate">2026-04-22</div>
+        <div class="datetime__utc" id="liveUTC">UTC+00:00</div>
+      </div>
+      <div class="user-avatar" id="userAvatar">
+        <svg viewBox="0 0 32 32" fill="none">
+          <circle cx="16" cy="12" r="5" stroke="#00f0ff" stroke-width="1.5" fill="none"/>
+          <path d="M6 28 Q6 20 16 20 Q26 20 26 28" stroke="#00f0ff" stroke-width="1.5" fill="none"/>
+        </svg>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Dashboard Grid -->
+  <main class="dashboard" id="dashboard">
+
+    <!-- LEFT COLUMN -->
+    <section class="panel panel--left" id="panelLeft">
+
+      <!-- Ocean Metrics Cards -->
+      <div class="metrics-grid" id="metricsGrid">
+        <div class="metric-card" id="metricSST">
+          <div class="metric-card__icon">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.5"/></svg>
+          </div>
+          <div class="metric-card__data">
+            <span class="metric-card__label">SEA SURFACE TEMP</span>
+            <span class="metric-card__value" id="valSST">24.7°C</span>
+            <span class="metric-card__delta delta--up" id="deltaSST">+0.3°C</span>
+          </div>
+          <div class="metric-card__spark" id="sparkSST"></div>
+        </div>
+        <div class="metric-card" id="metricSalinity">
+          <div class="metric-card__icon icon--teal">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 2C12 2 5 10 5 15a7 7 0 0014 0c0-5-7-13-7-13z" stroke="currentColor" stroke-width="1.5" fill="none"/></svg>
+          </div>
+          <div class="metric-card__data">
+            <span class="metric-card__label">SALINITY</span>
+            <span class="metric-card__value" id="valSalinity">35.2 PSU</span>
+            <span class="metric-card__delta delta--stable" id="deltaSalinity">±0.1</span>
+          </div>
+          <div class="metric-card__spark" id="sparkSalinity"></div>
+        </div>
+        <div class="metric-card" id="metricWaveHeight">
+          <div class="metric-card__icon icon--cyan">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M2 12c2-3 4-3 6 0s4 3 6 0 4-3 6 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M2 17c2-3 4-3 6 0s4 3 6 0 4-3 6 0" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/></svg>
+          </div>
+          <div class="metric-card__data">
+            <span class="metric-card__label">WAVE HEIGHT</span>
+            <span class="metric-card__value" id="valWaveHeight">2.4 m</span>
+            <span class="metric-card__delta delta--down" id="deltaWaveHeight">-0.2 m</span>
+          </div>
+          <div class="metric-card__spark" id="sparkWave"></div>
+        </div>
+        <div class="metric-card" id="metricCurrentSpeed">
+          <div class="metric-card__icon icon--green">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 5l7 7-7 7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <div class="metric-card__data">
+            <span class="metric-card__label">CURRENT SPEED</span>
+            <span class="metric-card__value" id="valCurrentSpeed">1.8 kn</span>
+            <span class="metric-card__delta delta--up" id="deltaCurrentSpeed">+0.4</span>
+          </div>
+          <div class="metric-card__spark" id="sparkCurrent"></div>
+        </div>
+      </div>
+
+      <!-- Chlorophyll Time-Series Graph -->
+      <div class="panel-card" id="chlorophyllPanel">
+        <div class="panel-card__header">
+          <div class="panel-card__title-group">
+            <div class="glow-dot glow-dot--green"></div>
+            <h2 class="panel-card__title">CHLOROPHYLL-A CONCENTRATION</h2>
+          </div>
+          <div class="panel-card__controls">
+            <button class="ctrl-btn active" data-range="24h">24H</button>
+            <button class="ctrl-btn" data-range="7d">7D</button>
+            <button class="ctrl-btn" data-range="30d">30D</button>
+          </div>
+        </div>
+        <div class="chart-container" id="chlorophyllChart">
+          <canvas id="canvasChlorophyll"></canvas>
+        </div>
+        <div class="chart-legend" id="chloroLegend">
+          <span class="legend-item"><span class="legend-dot" style="background:#0affb0"></span>Chlorophyll-A (mg/m³)</span>
+          <span class="legend-item"><span class="legend-dot" style="background:#00f0ff"></span>Dissolved O₂ (mg/L)</span>
+        </div>
+      </div>
+
+      <!-- Sea Level Pressure -->
+      <div class="panel-card" id="pressurePanel">
+        <div class="panel-card__header">
+          <div class="panel-card__title-group">
+            <div class="glow-dot glow-dot--cyan"></div>
+            <h2 class="panel-card__title">SEA LEVEL PRESSURE</h2>
+          </div>
+          <span class="panel-card__badge">LIVE</span>
+        </div>
+        <div class="chart-container chart-container--sm" id="pressureChart">
+          <canvas id="canvasPressure"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- CENTER COLUMN — 3D Globe -->
+    <section class="panel panel--center" id="panelCenter">
+      <div class="globe-wrapper" id="globeWrapper">
+        <div class="globe-hud globe-hud--top">
+          <span class="hud-label">AQUA / MODIS — PASS 47</span>
+          <span class="hud-value" id="hudOrbitAlt">ALT 705 km</span>
+        </div>
+        <canvas id="globeCanvas"></canvas>
+        <div class="globe-overlay" id="globeOverlay">
+          <div class="globe-crosshair"></div>
+        </div>
+        <div class="globe-hud globe-hud--bottom">
+          <div class="hud-coord">
+            <span class="hud-label">LAT</span>
+            <span class="hud-value" id="hudLat">14.5°N</span>
+          </div>
+          <div class="hud-coord">
+            <span class="hud-label">LON</span>
+            <span class="hud-value" id="hudLon">72.8°E</span>
+          </div>
+          <div class="hud-coord">
+            <span class="hud-label">SST</span>
+            <span class="hud-value" id="hudSST">28.3°C</span>
+          </div>
+          <div class="hud-coord">
+            <span class="hud-label">DEPTH</span>
+            <span class="hud-value" id="hudDepth">200 m</span>
+          </div>
+        </div>
+        <!-- SST Color Scale -->
+        <div class="sst-scale" id="sstScale">
+          <div class="sst-scale__bar"></div>
+          <div class="sst-scale__labels">
+            <span>-2°C</span>
+            <span>10°C</span>
+            <span>20°C</span>
+            <span>30°C</span>
+          </div>
+          <span class="sst-scale__title">SEA SURFACE TEMPERATURE</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT COLUMN -->
+    <section class="panel panel--right" id="panelRight">
+
+      <!-- Cyclone Tracking Panel -->
+      <div class="panel-card panel-card--cyclone" id="cyclonePanel">
+        <div class="panel-card__header">
+          <div class="panel-card__title-group">
+            <div class="glow-dot glow-dot--red"></div>
+            <h2 class="panel-card__title">CYCLONE TRACKING</h2>
+          </div>
+          <span class="panel-card__badge badge--alert">AI PREDICT</span>
+        </div>
+        <div class="cyclone-map-container" id="cycloneMapContainer">
+          <canvas id="canvasCyclone"></canvas>
+          <div class="cyclone-info-overlay" id="cycloneInfoOverlay">
+            <div class="cyclone-name" id="cycloneName">CYCLONE AMBIKA</div>
+            <div class="cyclone-category" id="cycloneCategory">CATEGORY 3</div>
+          </div>
+        </div>
+        <div class="cyclone-data-grid" id="cycloneDataGrid">
+          <div class="cyclone-stat">
+            <span class="cyclone-stat__label">WIND SPEED</span>
+            <span class="cyclone-stat__value" id="cycloneWind">185 km/h</span>
+          </div>
+          <div class="cyclone-stat">
+            <span class="cyclone-stat__label">PRESSURE</span>
+            <span class="cyclone-stat__value" id="cyclonePressure">952 hPa</span>
+          </div>
+          <div class="cyclone-stat">
+            <span class="cyclone-stat__label">MOVEMENT</span>
+            <span class="cyclone-stat__value" id="cycloneMovement">NW 22 km/h</span>
+          </div>
+          <div class="cyclone-stat">
+            <span class="cyclone-stat__label">ETA LANDFALL</span>
+            <span class="cyclone-stat__value cyclone-stat__value--warn" id="cycloneETA">~36 hrs</span>
+          </div>
+        </div>
+        <div class="ai-confidence" id="aiConfidence">
+          <div class="ai-confidence__header">
+            <svg viewBox="0 0 20 20" fill="none" width="14" height="14"><path d="M10 2l2.5 5 5.5.8-4 3.9.9 5.3L10 14.5 5.1 17l.9-5.3-4-3.9 5.5-.8z" stroke="#ff6b6b" stroke-width="1.2" fill="none"/></svg>
+            <span>AI PATH CONFIDENCE</span>
+          </div>
+          <div class="ai-confidence__bar">
+            <div class="ai-confidence__fill" id="aiConfFill" style="width:87%"></div>
+          </div>
+          <span class="ai-confidence__pct" id="aiConfPct">87%</span>
+        </div>
+      </div>
+
+      <!-- Satellite Passes -->
+      <div class="panel-card" id="satPassesPanel">
+        <div class="panel-card__header">
+          <div class="panel-card__title-group">
+            <div class="glow-dot glow-dot--blue"></div>
+            <h2 class="panel-card__title">SATELLITE PASSES</h2>
+          </div>
+        </div>
+        <div class="sat-list" id="satList">
+          <div class="sat-item sat-item--active">
+            <div class="sat-item__icon">
+              <svg viewBox="0 0 24 24" fill="none"><rect x="6" y="6" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.2"/><line x1="2" y1="12" x2="6" y2="12" stroke="currentColor" stroke-width="1.2"/><line x1="18" y1="12" x2="22" y2="12" stroke="currentColor" stroke-width="1.2"/><line x1="12" y1="2" x2="12" y2="6" stroke="currentColor" stroke-width="1.2"/><line x1="12" y1="18" x2="12" y2="22" stroke="currentColor" stroke-width="1.2"/></svg>
+            </div>
+            <div class="sat-item__info">
+              <span class="sat-item__name">AQUA (EOS PM-1)</span>
+              <span class="sat-item__detail">MODIS — Next pass: 14:22 UTC</span>
+            </div>
+            <span class="sat-item__status status--live">LIVE</span>
+          </div>
+          <div class="sat-item">
+            <div class="sat-item__icon">
+              <svg viewBox="0 0 24 24" fill="none"><rect x="6" y="6" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.2"/><line x1="2" y1="12" x2="6" y2="12" stroke="currentColor" stroke-width="1.2"/><line x1="18" y1="12" x2="22" y2="12" stroke="currentColor" stroke-width="1.2"/><line x1="12" y1="2" x2="12" y2="6" stroke="currentColor" stroke-width="1.2"/><line x1="12" y1="18" x2="12" y2="22" stroke="currentColor" stroke-width="1.2"/></svg>
+            </div>
+            <div class="sat-item__info">
+              <span class="sat-item__name">SENTINEL-3B</span>
+              <span class="sat-item__detail">OLCI — Next pass: 16:05 UTC</span>
+            </div>
+            <span class="sat-item__status status--pending">PENDING</span>
+          </div>
+          <div class="sat-item">
+            <div class="sat-item__icon">
+              <svg viewBox="0 0 24 24" fill="none"><rect x="6" y="6" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.2"/><line x1="2" y1="12" x2="6" y2="12" stroke="currentColor" stroke-width="1.2"/><line x1="18" y1="12" x2="22" y2="12" stroke="currentColor" stroke-width="1.2"/><line x1="12" y1="2" x2="12" y2="6" stroke="currentColor" stroke-width="1.2"/><line x1="12" y1="18" x2="12" y2="22" stroke="currentColor" stroke-width="1.2"/></svg>
+            </div>
+            <div class="sat-item__info">
+              <span class="sat-item__name">JASON-3</span>
+              <span class="sat-item__detail">Altimetry — Next pass: 18:41 UTC</span>
+            </div>
+            <span class="sat-item__status status--pending">PENDING</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ocean Health Index -->
+      <div class="panel-card" id="oceanHealthPanel">
+        <div class="panel-card__header">
+          <div class="panel-card__title-group">
+            <div class="glow-dot glow-dot--green"></div>
+            <h2 class="panel-card__title">OCEAN HEALTH INDEX</h2>
+          </div>
+        </div>
+        <div class="health-gauge-container" id="healthGauge">
+          <canvas id="canvasHealth"></canvas>
+          <div class="health-gauge__center">
+            <span class="health-gauge__value" id="healthValue">78</span>
+            <span class="health-gauge__unit">/ 100</span>
+          </div>
+        </div>
+        <div class="health-bars" id="healthBars">
+          <div class="health-bar-item">
+            <span class="health-bar-item__label">Biodiversity</span>
+            <div class="health-bar-item__track"><div class="health-bar-item__fill" style="width:82%; background: linear-gradient(90deg, #0affb0, #00f0ff)"></div></div>
+            <span class="health-bar-item__pct">82%</span>
+          </div>
+          <div class="health-bar-item">
+            <span class="health-bar-item__label">Water Quality</span>
+            <div class="health-bar-item__track"><div class="health-bar-item__fill" style="width:74%; background: linear-gradient(90deg, #00f0ff, #6b5bff)"></div></div>
+            <span class="health-bar-item__pct">74%</span>
+          </div>
+          <div class="health-bar-item">
+            <span class="health-bar-item__label">Coral Health</span>
+            <div class="health-bar-item__track"><div class="health-bar-item__fill" style="width:61%; background: linear-gradient(90deg, #ff6b6b, #ff9f43)"></div></div>
+            <span class="health-bar-item__pct">61%</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Status Bar -->
+  <footer class="bottom-bar" id="bottomBar">
+    <div class="bottom-bar__left">
+      <span class="sys-stat"><span class="sys-dot sys-dot--green"></span>SYSTEM NOMINAL</span>
+      <span class="sys-stat">CPU: <span id="cpuUsage">23%</span></span>
+      <span class="sys-stat">MEM: <span id="memUsage">4.2 GB</span></span>
+      <span class="sys-stat">NET: <span id="netBandwidth">142 Mbps</span></span>
+    </div>
+    <div class="bottom-bar__center">
+      <span class="data-pipeline">DATA PIPELINE: <span class="pipeline-active">█████████░</span> 92%</span>
+    </div>
+    <div class="bottom-bar__right">
+      <span class="sys-stat">LAST SYNC: <span id="lastSync">2 sec ago</span></span>
+      <span class="sys-stat">v3.8.1-HYDRO</span>
+    </div>
+  </footer>
+
+  <!-- Three.js for 3D Globe -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
